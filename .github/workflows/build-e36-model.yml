@@ -22,7 +22,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender libegl1 libgl1 libxrender1 libxi6 libxfixes3 libxkbcommon0 libsm6 libxext6
       - name: Generate Blender model and preview
         run: blender -b --factory-startup --python-exit-code 1 --python scripts/blender/e36_model.py
       - name: Commit generated model
