@@ -1,0 +1,34 @@
+name: Build BMW E36 model study
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/blender/e36_model.py'
+      - '.github/workflows/build-e36-model.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: e36-model-study
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Generate Blender model and preview
+        run: blender -b --factory-startup --python-exit-code 1 --python scripts/blender/e36_model.py
+      - name: Commit generated model
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add garage/BMW-E36-325i.blend garage/BMW-E36-325i-preview.png
+          git commit -m "models: generate first BMW E36 coupe study" || echo "No generated changes"
+          git push
