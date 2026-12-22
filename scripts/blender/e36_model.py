@@ -87,7 +87,7 @@ def arch_points(center):
     # Concave wheel opening follows a near-semicircle from rear to front along the sill.
     pts=[]
     for i in range(17):
-        a=math.pi + math.pi*i/16
+        a=math.pi - math.pi*i/16
         y=center + .49*math.cos(a)
         z=.36 + .49*math.sin(a)
         pts.append((y,z))
