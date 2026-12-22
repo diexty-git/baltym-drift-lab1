@@ -64,7 +64,7 @@ for side in (-1,1):
     lower=[]
     for center in (-1.18,1.18):
         for i in range(25):
-            a=math.pi-math.pi*i/24
+            a=math.pi*i/24
             lower.append((center+.49*math.cos(a),.43+.49*math.sin(a)))
     outline += [(-.68,.43),(.68,.43)] + lower[25:] + [(1.78,.43)]
     # remove duplicate / sort contour order manually in rear-to-front direction
