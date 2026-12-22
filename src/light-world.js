@@ -55,6 +55,7 @@ function vehicle(g, state, cfg, shadow, dark, mini) {
   stripe(g, 0, -1.51, 1.26, 0.86, '#ffffff20');
   stripe(g, 0, -1.91, 1.42, 0.04, '#ffffff80');
   stripe(g, 0, -1.1, 0.98, 0.075, '#15273f77');
+  const coupe = cfg.model === 4;
   const estate = cfg.model === 2;
   stripe(g, 0, estate ? 0.38 : 0.18, 1.43, estate ? 2.71 : 2.22, '#15293e');
   stripe(g, 0, -0.68, 1.31, 0.36, '#315774');
@@ -62,6 +63,18 @@ function vehicle(g, state, cfg, shadow, dark, mini) {
   stripe(g, 0, 0.17, 1.46, 0.07, color);
   stripe(g, 0, estate ? 0.49 : 0.13, 1.27, estate ? 2.05 : 1.26, color);
   stripe(g, 0, estate ? 0.47 : 0.11, 1.23, estate ? 1.99 : 1.2, '#ffffff22');
+  if (coupe) {
+    stripe(g, 0, .37, 1.41, 2.32, '#15293e');
+    stripe(g, 0, -.49, 1.31, .55, '#315774');
+    stripe(g, 0, .35, 1.22, 1.19, color);
+    stripe(g, 0, .35, 1.16, 1.13, '#ffffff22');
+    for (const side of [-1, 1]) {
+      stripe(g, side*.127, -1.968, .225, .116, '#c5cdd1');
+      stripe(g, side*.127, -1.968, .181, .088, '#101720');
+      stripe(g, side*.675, .54, .12, .048, color);
+    }
+    disc(g,0,-1.815,.053,'#194d89');
+  }
   if (cfg.vinyl !== 2) {
     stripe(g, 0, 0.12, 0.98, 0.76, '#f4f2e7');
     g.fillStyle = '#152434';
@@ -72,7 +85,11 @@ function vehicle(g, state, cfg, shadow, dark, mini) {
   }
   stripe(g, 0, 1.87, 1.34, 0.055, '#071d335e');
   for (const side of [-1, 1]) {
-    stripe(g, 0.51 * side, -2, 0.45, 0.16, '#fffdd2');
+    if (coupe) {
+      stripe(g, .51*side, -1.973, .45, .16, '#192127');
+      for (const x of [.405,.607]) disc(g, x*side, -1.98, .075, cfg.lights===1 ? '#d2eeff' : '#fffdd2');
+      stripe(g,.732*side,-1.965,.059,.119,'#ef8c31');
+    } else stripe(g, 0.51 * side, -2, 0.45, 0.16, '#fffdd2');
     stripe(g, 0.51 * side, 2, 0.42, 0.16, state.brake > 0.1 || state.hand > 0.2 ? '#ffb35c' : '#f33422');
     if (state.brake > 0.1 || state.hand > 0.2) disc(g, 0.51 * side, 2.15, 0.35, '#fe562f60');
     stripe(g, side * 0.615, 0.18, 0.044, 1.28, '#ffffff66');

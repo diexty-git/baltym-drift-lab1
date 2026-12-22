@@ -106,7 +106,7 @@ const stage = (n) =>
   '</span>';
 const partValue = (p, index, c) => {
   if (p.key !== 'engine') return p.levels[index] + (p.unit || '');
-  const spec = vehicleSpec(c);
+  const spec = vehicleSpec({ ...c, engine: index });
   return `${p.levels[index]} · ${spec.hp} л.с.${spec.engine ? ` · ${spec.engine.peakTorqueNm} Н·м` : ''}`;
 };
 function mechanical(p) {
