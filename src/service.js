@@ -117,9 +117,15 @@ export function furnish(b) {
   const form = pressing(b),
     levels = doorLevels(form.crease(0));
   for (const s of [-1, 1]) {
-    for (const rear of [false, true]) {
+    for (const rear of b.cfg.model === 4 ? [] : [false, true]) {
       aperture(b, s, rear, levels);
       innerDoor(b, form, s, rear, levels);
+    }
+    if (b.cfg.model === 4) {
+      const door = piece(b, doorId(s, false), 'Coupe door card');
+      door.trim.box(s*.778,.536,-.04,.062,.51,1.176,vinyl,null,.024);
+      door.trim.box(s*.729,.573,.041,.09,.062,.42,black,null,.017);
+      door.metal.box(s*.736,.68,-.277,.027,.039,.127,chrome,null,.008);
     }
     frontSeat(b, s, street);
   }

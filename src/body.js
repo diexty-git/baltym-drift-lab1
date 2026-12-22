@@ -1,3 +1,4 @@
+import { coupe } from './e36.js';
 import { Color } from 'three';
 import { stampedSide, piece } from './coach-doors.js';
 import { mix, clamp, smooth } from './math.js';
@@ -609,6 +610,13 @@ function spoilers(b, form) {
 
 export function shell(b) {
   const form = pressing(b);
+  if (b.cfg.model === 4) {
+    coupe(b, sideUV);
+    runningGear(piece(b, 0, 'Running gear'));
+    silencer(piece(b, 0, 'Silencer'));
+    spoilers(piece(b, 6, 'Rear spoiler'), { height: () => .893 });
+    return;
+  }
   flanks(b, form, -1);
   const right = flanks(b, form, 1);
   valance(piece(b, 0, 'Front apron'), right, true, deck(b, form, true));

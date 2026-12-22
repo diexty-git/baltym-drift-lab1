@@ -1,5 +1,5 @@
-"""BMW E36 325i coupe - second, shape-focused procedural model study.
-Front is +Y, up is +Z. This is a Blender source study, not yet a game-ready asset.
+"""BMW E36 325i coupe - game panel preview.
+Front is +Y, up is +Z. Studio wheels stand in for the configurable in-game wheels.
 """
 import bpy, math
 from mathutils import Vector
@@ -53,109 +53,52 @@ def disc(name,pos,r,d,material,front=False):
     o.data.materials.append(material)
     return o
 
-def loft(name,sections,material):
-    v=[]
-    for y,w,b,t in sections:
-        v.extend([(-w,y,b),(-w,y,t),(w,y,t),(w,y,b)])
-    f=[(3,2,1,0)]
-    for i in range(0,len(v)-4,4):
-        for j in range(4):
-            k=(j+1)%4
-            f.append((i+j,i+k,i+4+k,i+4+j))
-    f.append(tuple(range(len(v)-4,len(v))))
-    return mesh(name,v,f,material)
-
-shell=loft("Monocoque",[(-2.16,.81,.16,.89),(-1.96,.855,.15,.91),
-    (-1.4,.855,.15,.925),(.91,.855,.15,.87),(1.85,.855,.15,.794),(2.14,.81,.16,.76)],blue)
-axles=(-1.28,1.42)
-for y in axles:
-    cut=disc("Arch tool",(0,y,.31),.349,2.1,dark)
-    bpy.context.view_layer.objects.active=shell
-    mod=shell.modifiers.new("Wheel opening","BOOLEAN")
-    mod.operation="DIFFERENCE"
-    mod.object=cut
-    bpy.ops.object.modifier_apply(modifier=mod.name)
-    bpy.data.objects.remove(cut,do_unlink=True)
-    disc("Wheel well",(0,y,.31),.346,1.21,dark)
-bevel=shell.modifiers.new("Panel radii","BEVEL")
-bevel.width=.022
-bevel.segments=4
-shell.modifiers.new("Normals","WEIGHTED_NORMAL")
-
-# Shared glass and pillar corners
-for a in (-1,1):
-    def panel(n,pts,m):
-        return mesh(n,pts,[tuple(range(len(pts)))],m)
-    A=(a*.812,.96,.859)
-    B=(a*.652,.245,1.301)
-    C=(a*.652,-.871,1.301)
-    D=(a*.812,-1.62,.90)
-    panel("Side frame",[A,B,C,D],blue)
-    def side(y,z):
-        return (a*(.655+.367*(1.301-z)),y,z)
-    # Plane of the side glass
-    panel("Quarter surround",[side(y,z) for y,z in [(.94,.865),(.24,1.3),(-.87,1.3),(-1.59,.885)]],blue)
-    for outline in [[(.793,.91),(.208,1.264),(-.418,1.264),(-.418,.93)],
-                    [(-.472,.931),(-.472,1.264),(-.819,1.264),(-1.328,.997),(-1.23,.944)]]:
-        pts=[(x+a*.019,y,z) for x,y,z in [side(*p) for p in outline]]
-        panel("Tinted window",pts,glass)
-        line("Window seal",pts,black,.014,True)
-    for p,q in [(A,B),(B,C),(C,D)]:
-        line("Pillar",[p,q],blue,.032)
-    line("Door gap",[(a*.857,y,z) for y,z in [(.843,.854),(.843,.24),(.77,.194),(-.37,.194),(-.447,.26),(-.447,.886)]],dark,.004)
-    cube("Handle",(a*.86,-.279,.754),(.024,.158,.039),black,.012)
-    cube("Rocker",(a*.838,.07,.159),(.084,2.075,.084),blue,.018)
-    cube("Door strip",(a*.855,.07,.495),(.027,2.218,.05),black,.009)
-    line("Shoulder crease",[(a*.856,y,z) for y,z in [(-1.94,.828),(.91,.789),(1.853,.733)]],blue,.009)
-    line("Mirror stalk",[side(.69,.933),(a*.946,.66,.934)],black,.027)
-    cube("Mirror",(a*.969,.65,.967),(.193,.124,.101),blue,.043)
-    line("Bonnet seam",[(a*.62,.927,.871),(a*.532,1.85,.795),(a*.511,2.133,.761)],dark,.004)
-    for y in axles:
-        line("Arch lip",[(a*.852,y+.351*cos(t),.31+.351*sin(t)) for t in [-.394+i*3.93/48 for i in range(49)]],blue,.014)
-        tyre=disc("Tyre",(a*.733,y,.31),.31,.224,rubber)
+import json, subprocess
+batches=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/blender/e36-mesh.mjs')]))
+def xyz(p):
+    x,y,z=p
+    return (x,-z,y)
+def chunks(a):
+    return [a[i:i+3] for i in range(0,len(a),3)]
+for key,m in dict(paint=blue,metal=silver,trim=black,glass=glass,emissive=lens,brakes=red,reversing=lens).items():
+    batch=batches[key]
+    if batch['p']:
+        mesh(key,[xyz(p) for p in chunks(batch['p'])],chunks(batch['idx']),m,True)
+    for kind,*args in batch['primitives']:
+        if kind=='face':
+            pts,color=args
+            mesh(key,[xyz(p) for p in pts],[list(range(len(pts)))],amber if color==0xe6791b else blue if color==0x168eda else lens if color==0xffffff and key=="trim" else m)
+        elif kind=='pipe':
+            line(key,[xyz(p) for p in args[:2]],m,args[2])
+        else:
+            x,y,z,w,h,d,color,*params=args
+            o=cube(key,(x,-z,y),(w,d,h),m,params[1] if len(params)>1 else 0)
+            if params and params[0]: o.rotation_euler.z=params[0][1]
+cube("Floor pan",(0,-.15,.28),(1.2,3.7,.23),black)
+for a in [-1,1]:
+    for y in [1.128,-1.296]:
+        disc("Liner",(a*.51,y,.31),.339,.08,black)
+        tyre=disc("Tyre",(a*.716,y,.298),.298,.224,rubber)
         b=tyre.modifiers.new("Sidewall","BEVEL")
         b.width=.034
         b.segments=5
         for x,r,d,m in [(.842,.235,.018,silver),(.852,.213,.008,dark),(.859,.164,.006,black),(.88,.054,.023,silver),(.895,.031,.009,black)]:
-            disc("Alloy",(a*x,y,.31),r,d,m)
+            disc("Alloy",(a*(x-.017),y,.298),r,d,m)
         for i in range(10):
             t=i*pi/5
-            o=cube("Spoke",(a*.868,y+.127*cos(t),.31+.127*sin(t)),(.027,.197,.028),silver,.009)
+            o=cube("Spoke",(a*.851,y+.127*cos(t),.298+.127*sin(t)),(.027,.197,.028),silver,.009)
             o.rotation_euler.x=t
-    x=a*.478
-    cube("Light housing",(x,2.151,.633),(.425,.036,.155),black,.018)
-    for offset in (-.094,.094):
-        for yy,r,m in [(2.17,.066,silver),(2.174,.054,glass),(2.18,.042,lens)]:
-            disc("Projector",(x+offset,yy,.633),r,.008,m,True)
-    cube("Corner lamp",(a*.748,2.139,.633),(.104,.052,.149),amber,.017)
-    for yy,w,h,m in [(2.154,.218,.14,silver),(2.163,.20,.122,dark)]:
-        cube("Kidney",(a*.123,yy,.63),(w,.026,h),m,.012)
-    for i in range(7):
-        cube("Slat",(a*(.047+.025*i),2.178,.63),(.009,.009,.114),black,.003)
-    cube("Fog",(a*.596,2.224,.276),(.196,.025,.077),lens,.01)
-    cube("Tail",(a*.596,-2.16,.697),(.399,.042,.175),red,.024)
-    cube("Rear signal",(a*.69,-2.184,.735),(.193,.012,.065),amber,.005)
-for y,z,top in [(.96,.859,.245),(-1.62,.90,-.871)]:
-    panel("Windscreen",[(-.812,y,z),(.812,y,z),(.652,top,1.301),(-.652,top,1.301)],glass)
-cube("Roof",(0,-.313,1.313),(1.347,1.169,.065),blue,.032)
-for a in (-1,1):
-    cube("Bumper",(0,a*2.114,.331),(1.687,.225,.381),blue,.059)
-    cube("Rub strip",(0,a*2.132,.456),(1.703,.222,.067),black,.029)
-    cube("Lip",(0,a*2.128,.145),(1.707,.228,.049),black,.019)
-cube("Intake",(0,2.226,.271),(.846,.019,.153),dark,.009)
-for z in (.234,.27,.306):
-    cube("Louvre",(0,2.237,z),(.832,.011,.009),black,.003)
 floor=mat("Studio floor",(.018,.024,.034),.1,.55)
-cube("Studio floor",(0,0,-.04),(200,200,.08),floor,.005)
+cube("Studio floor",(0,0,-.04),(1200,1200,.08),floor,.005)
 scene=bpy.context.scene
 scene.world.color=(.18,.18,.18)
-bpy.ops.object.camera_add(location=(5.2,6.3,2.65)); cam=bpy.context.object; cam.name="Front three quarter camera"
-cam.rotation_euler=(Vector((0,0,.78))-cam.location).to_track_quat("-Z","Y").to_euler(); cam.data.lens=55; scene.camera=cam
-for loc,power,size in [((4,4,6),2100,5),((-4,-2,4),1500,4),((0,-5,5),1700,4)]:
+bpy.ops.object.camera_add(location=(5.65,5.3,2.16)); cam=bpy.context.object; cam.name="Front three quarter camera"
+cam.rotation_euler=(Vector((0,-.16,.71))-cam.location).to_track_quat("-Z","Y").to_euler(); cam.data.lens=55; scene.camera=cam
+for loc,power,size in [((0,5,2.4),650,3),((4,1,6),1050,5),((-4,-2,4),850,4),((0,-5,5),1100,4)]:
     bpy.ops.object.light_add(type="AREA",location=loc); l=bpy.context.object
     l.data.energy=power; l.data.shape="DISK"; l.data.size=size
     l.rotation_euler=(Vector((0,0,.7))-l.location).to_track_quat("-Z","Y").to_euler()
-scene.render.engine="CYCLES"; scene.cycles.use_denoising=False; scene.cycles.samples=32
+scene.render.engine="CYCLES"; scene.cycles.use_denoising=False; scene.cycles.samples=48
 scene.render.resolution_x=1600; scene.render.resolution_y=1000; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format="PNG"; scene.render.filepath=str(OUT/"BMW-E36-325i-preview.png")
 scene.camera.data.dof.use_dof=False; scene.view_settings.view_transform="AgX"

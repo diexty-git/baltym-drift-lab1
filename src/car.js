@@ -148,7 +148,7 @@ export function createVehicle(scene, config, maps, low = false, crowd = false, w
     color = PAINT[cfg.paint][1];
   const env = maps.env;
   const size = dimensions(cfg.model);
-  const panels = maps.coachwork?.[cfg.model];
+  const panels = cfg.model === 4 ? [] : maps.coachwork?.[cfg.model];
   const b = {
     paint: new Batch(reflections(env, color, 0.043, 138, { specular: 0x465262 })),
     trim: new Batch(
@@ -192,7 +192,7 @@ export function createVehicle(scene, config, maps, low = false, crowd = false, w
     low,
     cfg,
   };
-  if (panels && cfg.vinyl !== 2) b.printOnSteel = { value: b.decals.mat.map };
+  if (panels && cfg.model !== 4 && cfg.vinyl !== 2) b.printOnSteel = { value: b.decals.mat.map };
   const weathering = winterCoat(b, maps);
   headlights(b.emissive.mat, b.classic, maps.ice, b.workshop);
   lens(b.brakes.mat);
@@ -252,7 +252,7 @@ export function createVehicle(scene, config, maps, low = false, crowd = false, w
   if (b.workshop)
     workshop.light?.(chassis, [b.paint.mat, b.trim.mat, b.metal.mat, b.decals.mat], maps.sunShadow.uniforms);
   const shadow = underbody(chassis, size, b.workshop);
-  group.name = 'ВАЗ-' + spec.id;
+  group.name = spec.brand ? spec.brand + ' ' + spec.id : 'ВАЗ-' + spec.id;
   const between = new T.Vector3();
   const car = {
     group,

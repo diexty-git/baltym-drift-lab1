@@ -1101,7 +1101,7 @@ export class Multiplayer {
       const row = user
         ? `<i style="background:${playerColor(user.cfg)}"></i>
          <b>${user.name}${this.slot === i ? ' · ты' : ''}</b><em data-voice-slot="${i}" ${user.talk ? '' : 'hidden'}>${icon('mic')}</em>
-         <span>${this.finals.has(i) ? number(this.finals.get(i)) + ' очк.' : 'ВАЗ-' + CARS[user.cfg.model].id}</span>`
+         <span>${this.finals.has(i) ? number(this.finals.get(i)) + ' очк.' : (CARS[user.cfg.model].brand ? CARS[user.cfg.model].brand + ' ' : 'ВАЗ-') + CARS[user.cfg.model].id}</span>`
         : '<i></i><span>Свободно</span>';
       rows.push('<div class="roomRow">' + row + '</div>');
     }
@@ -1130,7 +1130,7 @@ export class Multiplayer {
       </div>
       <div class="line roomSetup">
         ${this.isHost && !this.live ? '<button data-action="lobby-course" aria-label="Сменить трассу">' + t.name + icon('next') + '</button>' : '<b>' + t.name + '</b>'}
-        <button data-action="lobby-car" aria-label="Сменить мою машину" ${this.live ? 'disabled' : ''}>ВАЗ-${CARS[this.p.model].id}${icon('next')}</button>
+        <button data-action="lobby-car" aria-label="Сменить мою машину" ${this.live ? 'disabled' : ''}>${CARS[this.p.model].brand ? CARS[this.p.model].brand + ' ' : 'ВАЗ-'}${CARS[this.p.model].id}${icon('next')}</button>
         <span>${this.roster.length} / 4</span>
       </div>
       <div class="line roomSetup roomRules">

@@ -68,8 +68,8 @@ export function readPanels(bytes, service = false) {
     throw new Error('Incomplete panel library');
   // 21004 is a separate vehicle profile but shares the exact 2104 body assets.
   cars[3] = cars[2];
-  // Experimental E36 profile temporarily reuses the 2106 sedan body assets.
-  cars[4] = cars[1];
+  // The coupe supplies its own exterior. Retain the shared service hardware only.
+  cars[4] = service ? cars[1] : [];
   return cars;
 }
 

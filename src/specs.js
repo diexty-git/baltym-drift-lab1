@@ -54,7 +54,6 @@ export const CARS = [
     number: 4,
   },
   {
-    // Experimental BMW E36 325i profile; temporarily reuses the 2106 sedan body asset.
     id: 'E36',
     brand: 'BMW',
     bodyStyle: 'купе',

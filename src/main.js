@@ -300,7 +300,7 @@ function leaveShowroom(result) {
   }
   drawSetup();
   if (!p.enrolled) return showWelcome();
-  if (result === 'save') toast('ВАЗ-' + CARS[p.model].id + ' в гараже');
+  if (result === 'save') toast((CARS[p.model].brand ? CARS[p.model].brand + ' ' : 'ВАЗ-') + CARS[p.model].id + ' в гараже');
 }
 function preview66() {
   if (network.active) return;

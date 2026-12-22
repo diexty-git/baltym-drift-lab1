@@ -125,7 +125,7 @@ function bumper(b, front) {
 function plate(b, front) {
   const { trim, metal, decals, size: d, wagon, classic, low } = b;
   const y = front ? (classic ? 0.361 : 0.369) : wagon ? 0.626 : classic ? 0.609 : 0.611;
-  const z = front ? d.nose - 0.009 : wagon ? 2.207 : classic ? 2.297 : 2.303;
+  const z = front ? d.nose - 0.009 : b.cfg.model === 4 ? d.rear + .015 : wagon ? 2.207 : classic ? 2.297 : 2.303;
   const dir = front ? -1 : 1,
     tilt = !front && wagon ? 0.318 : 0,
     loc = panel(0, y, z, dir, tilt);
@@ -346,6 +346,12 @@ function tail(b) {
 }
 
 export function lamps(b) {
+  if (b.cfg.model === 4) {
+    if (b.cfg.lights === 2) for (const s of [-1, 1]) fog(piece(b, 0, 'Rally lights'), .269 * s);
+    plate(piece(b, 0, 'Front plate'), true);
+    plate(piece(b, 6, 'Rear plate'), false);
+    return;
+  }
   if (b.coachbuilt) {
     // The crest is part of the player's own texture sheet. The rally lamps
     // and tow eye also depend on the build, and stay separate from the die.

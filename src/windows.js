@@ -407,16 +407,20 @@ function sides(b, s) {
 
 export function cabin(b) {
   const { driver, trim, wagon, low, cfg } = b;
-  roofPanel(piece(b, 0, 'Roof'));
-  windshields(piece(b, 0, 'Windshields'));
+  if (cfg.model !== 4) {
+    roofPanel(piece(b, 0, 'Roof'));
+    windshields(piece(b, 0, 'Windshields'));
+  }
   for (const side of [-1, 1]) {
-    if (b.coachbuilt && !low) glazedSide(b, side);
-    else sides(b, side);
+    if (cfg.model !== 4) {
+      if (b.coachbuilt && !low) glazedSide(b, side);
+      else sides(b, side);
+    }
     if (b.workshop) continue;
     const cage = cfg.vinyl === 2 ? 0x393e46 : 0xa7acb3;
-    trim.pipe([side * 0.559, 0.45, 0.305], [side * 0.554, 1.285, 0.307], 0.023, cage);
-    trim.pipe([side * 0.554, 1.285, 0.307], [-side * 0.482, 0.707, wagon ? 1.79 : 1.117], 0.026, cage);
-    trim.pipe([side * 0.554, 1.307, 0.307], [side * 0.605, 1.324, -0.237], 0.019, 0x171d25);
+    trim.pipe([side * 0.559, 0.45, 0.305], [side * 0.554, cfg.model === 4 ? 1.255 : 1.285, 0.307], 0.023, cage);
+    trim.pipe([side * 0.554, cfg.model === 4 ? 1.255 : 1.285, 0.307], [-side * 0.482, 0.707, wagon ? 1.79 : 1.117], 0.026, cage);
+    trim.pipe([side * 0.554, cfg.model === 4 ? 1.255 : 1.307, 0.307], [side * 0.605, cfg.model === 4 ? 1.218 : 1.324, -0.237], 0.019, 0x171d25);
     driver.box(side * 0.345, 0.853, 0.187, 0.44, 0.477, 0.149, black, [0.204, 0, 0], low ? 0 : 0.049);
     driver.box(side * 0.345, 1.128, 0.231, 0.239, 0.216, 0.139, black, [0.018, 0, 0], low ? 0 : 0.045);
     for (const off of [-0.087, 0.087])
