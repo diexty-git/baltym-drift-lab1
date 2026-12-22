@@ -30,7 +30,7 @@ export function home(p) {
   return `<section class="home safe">
     <header class="mainTop">
       <button class="profile" data-action="profile">${icon('player')}<span>${p.name}</span>${icon('edit')}</button>
-      <div class="tools"><span style="display:contents;cursor:pointer" onclick="const n=Date.now();this.c=(n-(this.t||0)>1500)?1:(this.c||0)+1;this.t=n;if(this.c===5){this.c=0;const d=JSON.parse(localStorage.getItem('baltym-drift-v1')||'{}');d.credits=Math.min(999999999,(d.credits||0)+3000);localStorage.setItem('baltym-drift-v1',JSON.stringify(d));location.reload()}">${credits(p.credits)}</span>${btn('trophy', 'stats', 'Статистика')}${btn('music', 'music', 'Яндекс Музыка')}${sound(p)}${btn('settings', 'settings', 'Настройки')}${full()}</div>
+      <div class="tools">${credits(p.credits)}${btn('trophy', 'stats', 'Статистика')}${btn('music', 'music', 'Яндекс Музыка')}${sound(p)}${btn('settings', 'settings', 'Настройки')}${full()}</div>
     </header>
     <div class="menuLeft">
       <div class="brand">
