@@ -217,8 +217,20 @@ for loc,power,size in [((4,4,6),1800,5),((-4,1,4),1300,4),((0,-5,5),1600,4)]:
     lightob.rotation_euler=(Vector((0,0,.7))-lightob.location).to_track_quat("-Z","Y").to_euler()
 
 scene=bpy.context.scene
-scene.render.engine="BLENDER_EEVEE_NEXT"
-scene.eevee.taa_render_samples=48
+# Blender versions expose different Eevee engine identifiers.
+engine_items = scene.render.bl_rna.properties["engine"].enum_items
+available_engines = {item.identifier for item in engine_items}
+if "BLENDER_EEVEE_NEXT" in available_engines:
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+elif "BLENDER_EEVEE" in available_engines:
+    scene.render.engine = "BLENDER_EEVEE"
+else:
+    scene.render.engine = "BLENDER_WORKBENCH"
+
+# Set Eevee quality only when this Blender version exposes the legacy settings.
+eevee_settings = getattr(scene, "eevee", None)
+if eevee_settings is not None and hasattr(eevee_settings, "taa_render_samples"):
+    eevee_settings.taa_render_samples = 48
 scene.render.resolution_x=1400; scene.render.resolution_y=900; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format="PNG"
 scene.render.filepath=str(OUT/"BMW-E36-325i-preview.png")
