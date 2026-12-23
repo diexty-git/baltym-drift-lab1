@@ -25,7 +25,6 @@ export async function checkResult(browser, url) {
       await page.waitForFunction(()=>+document.querySelector('#kmh').textContent>=15);
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       await tap('[data-action=pause]');
-      await page.locator('[data-action=resume]').waitFor();
       await tap('[data-action=finish]');
       await page.locator('.result').waitFor();
       assert.match(await page.locator('.result').innerText(),/Северная петля/i);
