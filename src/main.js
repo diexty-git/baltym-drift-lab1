@@ -817,11 +817,11 @@ document.addEventListener('click', async e => {
   lastTap = now;
   if (taps < 5) return;
   taps = 0;
-  const key = prompt('Ключ доступа');
+  const key = prompt('Код доступа · 6 цифр');
   if (!key || !crypto.subtle) return;
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key.trim()));
   const hash = Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2,'0')).join('');
-  if (hash !== '397c01c8cd6cbebb8610878074fb823ee3aad232ac65571b256dd0f06c172545') return toast('Неверный ключ');
+  if (hash !== '7c2523c985881fb2c2b4cfbe917eb12c4c4b61e898ad4e7160cfca487ca3c4f3') return toast('Неверный ключ');
   if (popup === 'settings' && screen === 'home' && !network.active)
     openDialog('credit-panel', menu.creditPanel(p.credits));
 });
