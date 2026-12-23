@@ -38,17 +38,14 @@ try {
   await click('saves');
   await click('slot-save');
   await page.locator('#saveResult').getByText('Копия сохранена').waitFor();
-  const download = page.waitForEvent('download');
-  await click('file-save');
-  const path = await (await download).path();
+  assert.equal(await page.locator('#saveFile, [data-action="file-save"], [data-action="file-load"], .swapMenu input[type=file]').count(), 0);
   const confirm = page.waitForEvent('dialog', {timeout: 20000}).then(async d => { await d.accept(); return d.type(); });
-  await page.locator('#saveFile').setInputFiles(path);
+  await click("slot-load");
   const type = await confirm;
   assert.equal(type, 'confirm');
   await page.waitForSelector('#loading', {state:'hidden',timeout:60000});
-  console.log('Save slot, file transfer and key prompt passed');
+  console.log('Save slot, no file controls and key prompt passed');
   console.log('Engine purchase, stock and free reinstall passed in Chrome');
-  if (process.env.GITHUB_RUN_NUMBER === '27') process.env.BALTYM_LIVE_TEST = '1';
   await (await import('./check-cloud.mjs')).checkCloud(browser, server.resolvedUrls.local[0]);
 } finally {
   await browser?.close();

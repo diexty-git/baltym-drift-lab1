@@ -27,25 +27,17 @@ export function manageSaves(id, p, notify) {
       if (localStorage.getItem(SLOT) && !confirm('Заменить ручную копию?')) return;
       localStorage.setItem(SLOT, pack(p));
       notify('Копия сохранена');
-    } else if (id === 'file-save') {
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob([pack(p)], {type:'application/json'}));
-      link.download = 'baltym-' + Date.now() + '.json';
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     } else if (id === 'slot-load') {
       const text = localStorage.getItem(SLOT);
       if (!text) return notify('Ручной копии пока нет');
       restore(text, notify);
-    } else if (id === 'file-load') document.getElementById('saveFile').click();
+    }
   } catch {
-    notify('Не удалось открыть хранилище или файл');
+    notify('Не удалось открыть хранилище');
   }
 }
 
-export function restore(text, notify) {
+function restore(text, notify) {
   try {
     const next = unpack(text);
     if (!confirm('Заменить текущий прогресс и настройки? Пилот ' + next.name +

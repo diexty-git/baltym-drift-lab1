@@ -1,5 +1,5 @@
 import { available, cloud } from './cloud.js';
-import { manageSaves, restore } from './saves.js';
+import { manageSaves } from './saves.js';
 import './main.css';
 import './panels.css';
 import './hud.css';
@@ -800,20 +800,6 @@ function saveResult(message) {
   const node = $('saveResult');
   if (node) node.textContent = message;
 }
-document.addEventListener('change', async e => {
-  const input = e.target;
-  if (input.id !== 'saveFile' || popup !== 'saves') return;
-  const file = input.files[0];
-  input.value = '';
-  if (!file) return;
-  if (file.size > 512000) return saveResult('Файл слишком большой');
-  try {
-    const text = await file.text();
-    if (input.isConnected && popup === 'saves') restore(text, saveResult);
-  } catch {
-    saveResult('Не удалось прочитать файл');
-  }
-});
 
 // Local convenience gate only. No credentials in the profile or its backups.
 let lastTap = 0, taps = 0;

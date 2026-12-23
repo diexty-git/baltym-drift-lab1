@@ -70,7 +70,7 @@ export function cloud(profile, request = remote) {
       if (result.error === 'missing') { status = 'Копия не найдена'; return; }
       if (result.error === 'conflict') {
         persist({...state,auto:false});
-        status = 'Версии разошлись. Скачай локальную копию перед загрузкой облачной.';
+        status = 'Версии разошлись. Сохрани ручную копию перед загрузкой облачной.';
         return;
       }
       if (key === 'check' && state.revision === result.revision) {

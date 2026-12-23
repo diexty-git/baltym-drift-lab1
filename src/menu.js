@@ -290,13 +290,10 @@ export function graphics(p, world, fps = 0) {
 }
 export function saves(p) {
   return panel('Сохранения', `
-    <p class="helpText">Игра автоматически сохраняет прогресс в этом браузере. Ручная копия хранится отдельно. Для переноса на другое устройство скачай файл.</p>
+    <p class="helpText">Игра автоматически сохраняет прогресс в этом браузере. Ручная копия хранится отдельно. Для переноса на другое устройство сохрани прогресс в облаке и запиши код восстановления.</p>
     <div class="swapBalance"><span>${p.name} · ${vehicleSpec(current(p)).name}</span>${credits(p.credits)}</div>
     ${action('slot-save','Сохранить копию','tick')}
     ${action('slot-load','Загрузить копию','back','secondary')}
-    ${action('file-save','Скачать файл',null,'secondary')}
-    ${action('file-load','Загрузить из файла',null,'secondary')}
-    <input type="file" id="saveFile" accept=".json,application/json" hidden>
     <output id="saveResult" role="status"></output>
     ${hasCloud ? `<h3>Облако</h3>
       <output id="cloudStatus" role="status"></output>
