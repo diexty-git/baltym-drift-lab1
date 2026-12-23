@@ -433,7 +433,7 @@ export function results(run, p, gain, online = false) {
     ${run.mode !== 'solo' ? '<p class="helpText">Лучшая серия рядом · ' + run.closeBest.toFixed(1) + ' с &nbsp; Пик ×' + run.bestBoost.toFixed(1) + '</p>' : ''}
     ${run.lapLimit !== 1 && run.completed ? '<p class="helpText">Лучший круг · ' + formatTime(run.bestLapTime) + ' &nbsp; Рекорд заезда · ' + number(run.bestLapScore) + '</p>' : run.stars < 3 && !run.stopEarly ? '<p class="helpText">До следующей звезды ещё ' + number(run.track.goals[run.stars] - run.total) + ' очк.</p>' : ''}
     <div class="line"><span>Награда</span><b>+ ${credits(gain)}</b></div>
-    <p class="helpText">1 кредит за 8 очков дрифта${run.track.arena ? '' : ' · 350 за круг · 150 за звезду'}</p>
+    <p class="helpText">1 кредит за 10 очков дрифта${run.track.arena ? '' : ' · 350 за круг · 100 за звезду'}</p>
     ${repairSummary(p, online)}
     <div class="buttonStack">${online ? action('lobby', 'В комнату', 'users') : action('restart', run.lapLimit === 1 ? 'Ещё круг' : 'Ещё заезд', 'reset')}
     ${run.hasReplay || run.hasClip ? `<div class="actions">${run.hasReplay ? action('replay', 'Повтор', 'play', 'secondary') : ''}${action('clips', 'Записи', 'film', 'secondary')}</div>` : ''}

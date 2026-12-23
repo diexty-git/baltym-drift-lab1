@@ -6,8 +6,8 @@ import { lapLimit } from './rules.js';
 import { pressPost } from './plaza.js';
 import { Car, STEP } from './physics.js';
 
-export const driftCredits = score => Math.floor(Math.max(0, score) / 8);
-export const lapCredits = (score, stars) => driftCredits(score) + 350 + 150 * stars;
+export const driftCredits = score => Math.floor(Math.max(0, score) / 10);
+export const lapCredits = (score, stars) => driftCredits(score) + 350 + 100 * stars;
 
 export class Run {
   constructor(track, config = {}, slot = 0, mode = 'solo', lead = false, laps = 1) {
