@@ -1,19 +1,30 @@
-import { createServer } from 'vite';
+import { build, preview } from 'vite';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { KEY, newProfile } from '../src/profile.js';
 import assert from 'node:assert/strict';
 
 export async function checkResult(browser) {
-  const dev = await createServer({server:{host:'127.0.0.1',port:5193,hmr:false}});
+  // Instrument only a temporary build, never the deployed dist directory.
+  const outDir = await mkdtemp(join(tmpdir(),'result-check-'));
+  await build({logLevel:'error',build:{outDir},plugins:[{
+    name:'result-fixture',enforce:'pre',
+    transform(code,id) {
+      if (id.endsWith('/src/main.js')) return code.replace('if (import.meta.env.DEV)', 'if (true)');
+    }
+  }]});
+  const dev = await preview({build:{outDir},preview:{host:'127.0.0.1',port:5193}});
   const page = await browser.newPage({viewport:{width:440,height:751},hasTouch:true,isMobile:true});
   page.setDefaultTimeout(25000);
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error(e.stack); });
   try {
-    await dev.listen();
+
     await page.addInitScript(([key,p]) => localStorage.setItem(key,JSON.stringify(p)),
       [KEY,{...newProfile(),track:2,enrolled:true,lapLimit:1}]);
     await page.goto(dev.resolvedUrls.local[0]);
-    await page.waitForFunction(()=>window.baltym?.world);
+    await page.waitForFunction(()=>!!window.baltym?.world);
     await page.locator('.homeButtons [data-action=start]').tap();
     const cdp = await page.context().newCDPSession(page);
     const tap = id => page.locator('.result [data-action="'+id+'"]').first().tap();
@@ -50,5 +61,6 @@ export async function checkResult(browser) {
   } finally {
     await page.close();
     await dev.close();
+    await rm(outDir,{recursive:true,force:true});
   }
 }
