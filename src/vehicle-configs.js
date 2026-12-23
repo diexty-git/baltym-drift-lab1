@@ -92,7 +92,7 @@ export const ENGINE_SWAPS_21004 = [
   // Slots are persisted in local/cloud profiles. Append only; sort the UI separately.
   {
     id: 'b58', name: 'BMW B58', code: 'B58B30M0', price: 6200, litres: '3.0',
-    description: '340i F30 · 3.0 л · рядная шестёрка, TwinScroll', fuel: 'Бензин',
+    description: '3.0 л · рядная шестёрка, TwinScroll', fuel: 'Бензин',
     factoryHp: 326, factoryTorqueNm: 450, powerRpm: 5500, torqueRpm: 1380,
     idleRpm: 750, revLimit: 7000, shiftUpRpm: 6550, shiftDownRpm: 2450,
     throttleResponse: 10, efficiency: 0.9,
@@ -102,7 +102,7 @@ export const ENGINE_SWAPS_21004 = [
   },
   {
     id: 'rb25det', name: 'Nissan RB25DET', code: 'RB25DET NEO', price: 4200, litres: '2.5',
-    description: 'Skyline R34 25GT Turbo · 2.5 л · рядная шестёрка NEO', fuel: 'Бензин',
+    description: '2.5 л · рядная шестёрка NEO', fuel: 'Бензин',
     factoryHp: 280, factoryTorqueNm: 343, powerRpm: 6400, torqueRpm: 3200,
     idleRpm: 800, revLimit: 7000, shiftUpRpm: 6750, shiftDownRpm: 2900,
     throttleResponse: 9.2, efficiency: 0.9,
@@ -112,7 +112,7 @@ export const ENGINE_SWAPS_21004 = [
   },
   {
     id: 'sr20det', name: 'Nissan SR20DET', code: 'SR20DET', price: 3200, litres: '2.0',
-    description: 'Silvia S15 Spec-R 6MT · 2.0 л · рядная турбочетвёрка', fuel: 'Бензин',
+    description: '2.0 л · рядная турбочетвёрка', fuel: 'Бензин',
     factoryHp: 250, factoryTorqueNm: 275, powerRpm: 6400, torqueRpm: 4800,
     idleRpm: 800, revLimit: 7200, shiftUpRpm: 6800, shiftDownRpm: 3150,
     throttleResponse: 10.8, efficiency: 0.9,
@@ -123,7 +123,7 @@ export const ENGINE_SWAPS_21004 = [
   {
     // Chevrolet Performance crate LS3: 430 US hp = 436 PS, 425 lb-ft = 576 Nm.
     id: 'ls3', name: 'GM LS3', code: 'LS3', price: 7800, litres: '6.2',
-    description: 'Chevrolet Performance · 6.2 л · атмосферный V8', fuel: 'Бензин',
+    description: '6.2 л · атмосферный V8', fuel: 'Бензин',
     factoryHp: 436, factoryTorqueNm: 576, powerRpm: 5900, torqueRpm: 4600,
     idleRpm: 750, revLimit: 6600, shiftUpRpm: 6250, shiftDownRpm: 2400,
     throttleResponse: 12, efficiency: 0.9,
