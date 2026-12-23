@@ -9,7 +9,8 @@ export async function checkResult(browser, url) {
   try {
     await page.addInitScript(([key,p]) => localStorage.setItem(key,JSON.stringify(p)),
       [KEY,{...newProfile(),track:2,enrolled:true,lapLimit:0}]);
-    await page.goto(url);
+    await page.goto(url+'?lite=1');
+    await page.waitForSelector('#loading',{state:'hidden',timeout:60000});
     const tap = selector => page.locator(selector+':visible').first().tap();
     await tap('.homeButtons [data-action=start]');
     const cdp = await page.context().newCDPSession(page);
@@ -34,5 +35,5 @@ export async function checkResult(browser, url) {
     }
     assert.deepEqual(errors,[]);
     console.log('Mobile result: held pedal, finish, restart, garage, home and balance passed');
-  } finally { await page.close(); }
+  } catch (e) { console.log('Mobile UI', await page.locator('body').innerText().then(s=>s.slice(0,350))); throw e; } finally { await page.close(); }
 }
