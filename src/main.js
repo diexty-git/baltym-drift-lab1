@@ -153,12 +153,13 @@ function changeScreen(next) {
   if (screen === 'inspect' && next !== 'inspect') world.inspection?.close();
   music.hide();
   $('toast').classList.remove('on');
+  drag = null;
   screen = next;
   document.body.dataset.screen = screen;
   const driving = next === 'drive';
   if (driving) cadence.reset();
-  pad.hidden = !driving;
   controls.enable(driving);
+  pad.hidden = !driving;
   if (!driving) {
     hud.hide();
     sound.mute();
@@ -467,6 +468,7 @@ function finish() {
   if (run.mode === 'online') network.finish(run);
 }
 function resultWindow() {
+  overlay.inert = false;
   openDialog(
     'result',
     run.mode === 'practice' ? menu.lessonResult(run) : menu.results(run, p, run.reward, run.mode === 'online')
@@ -819,12 +821,43 @@ document.addEventListener('click', async e => {
     openDialog('credit-panel', menu.creditPanel(p.credits));
 });
 
+// A mobile browser may omit the compatibility click after multi-touch.
+// Handle only fresh taps that started and ended on the same result button.
+let resultTap = null;
+overlay.addEventListener('touchstart', event => {
+  resultTap = null;
+  if (popup !== 'result' || event.touches.length !== 1) return;
+  const button = event.target.closest('.result button[data-action]');
+  const t = event.touches[0];
+  if (button && !button.disabled)
+    resultTap = {button, id:t.identifier, x:t.clientX, y:t.clientY};
+}, {passive:true});
+overlay.addEventListener('touchcancel', () => { resultTap = null; });
+overlay.addEventListener('touchmove', event => {
+  const t = event.touches[0];
+  if (resultTap && (!t || Math.hypot(t.clientX-resultTap.x,t.clientY-resultTap.y)>12))
+    resultTap = null;
+}, {passive:true});
+overlay.addEventListener('touchend', event => {
+  const tap = resultTap;
+  resultTap = null;
+  if (!tap || popup !== 'result' || event.touches.length || !event.cancelable) return;
+  const t = event.changedTouches[0];
+  if (t.identifier !== tap.id || !tap.button.contains(document.elementFromPoint(t.clientX,t.clientY))) return;
+  event.preventDefault();
+  tap.button.click();
+}, {passive:false});
+
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-action]');
   if (btn && !btn.disabled) {
     if (btn.dataset.action !== 'audio') {
-      sound.unlock();
-      sound.ping(660);
+      try {
+        sound.unlock();
+        sound.ping(660);
+      } catch (error) {
+        console.warn('Menu audio unavailable', error);
+      }
     }
     dispatch(btn.dataset.action, btn.dataset.value);
   } else if (e.target.dataset.backdrop) dispatch(e.target.dataset.backdrop);

@@ -141,6 +141,10 @@ export class Controls {
   }
   reset() {
     this.keys.clear();
+    // A finish can occur while the driver still holds multiple pedals.
+    for (const id of this.touches.keys()) {
+      if (this.el.hasPointerCapture(id)) this.el.releasePointerCapture(id);
+    }
     this.touches.clear();
     Object.assign(this.pad, { steer: 0, gas: 0, brake: 0, hand: 0 });
     this.read();

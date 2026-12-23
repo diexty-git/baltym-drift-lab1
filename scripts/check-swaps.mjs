@@ -49,6 +49,7 @@ try {
   console.log('Save slot, no file controls and key prompt passed');
   console.log('Engine purchase, stock and free reinstall passed in Chrome');
   await (await import('./check-cloud.mjs')).checkCloud(browser, server.resolvedUrls.local[0]);
+  await (await import('./check-result.mjs')).checkResult(browser);
 } finally {
   await browser?.close();
   await server.close();
