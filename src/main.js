@@ -698,13 +698,15 @@ function dispatch(id, value) {
     refreshGarage();
     return;
   }
-  if (id === 'engine-swap') {
-    if (swapEngine(p, n)) {
-      save();
-      sound.ping(510, 2);
-      toast('Двигатель установлен');
-      refreshGarage();
-    } else toast('Не хватает кредитов или двигатель уже установлен');
+  if (id === 'open-swap' && screen === 'garage' && !popup)
+    return openDialog('swap', menu.engineMenu(p));
+  if (id === 'engine-swap' && popup === 'swap' && screen === 'garage') {
+    if (!swapEngine(p, n)) return toast('Не хватает кредитов');
+    save();
+    sound.ping(510, 2);
+    refreshGarage();
+    openDialog('swap', menu.engineMenu(p));
+    toast(n ? 'Двигатель установлен' : 'Установлен штатный двигатель');
     return;
   }
   if (id === 'upgrade') {

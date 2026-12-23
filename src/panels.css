@@ -359,27 +359,31 @@ h2 {
   gap: clamp(8px, 1.2vw, 18px);
   border-bottom: 1px solid var(--hair);
 }
-.engineSwap {
-  flex-wrap: wrap;
-}
-.engineSwap .desc {
-  flex: 1 1 42%;
-}
-.swapChoices {
+.swapMenu .swapBalance {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 7px;
-  max-width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
-.swapChoices .purchase {
-  min-width: 0;
-  font-size: 12px;
+.swapMenu .desc small {
+  display: block;
+  line-height: 1.35;
 }
-.swapChoices .purchase.active {
-  border-color: var(--accent);
-  color: #fff;
-  background: #8bc7ff24;
+.swapMenu .desc > span {
+  display: block;
+  margin-top: 4px;
+  color: #ffe5a3;
+}
+.swapMenu p, .swapMenu .swapBalance {
+  color: #b7cadd;
+  font-size: 14px;
+}
+.swapMenu .part {
+  flex: none;
+}
+.swapMenu .part .purchase {
+  min-width: 104px;
+  min-height: 44px;
 }
 .part > svg {
   color: #deeaff;

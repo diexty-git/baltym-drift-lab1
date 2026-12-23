@@ -4,9 +4,9 @@ import { bodyShop, repairSummary } from './body-shop.js';
 import { countryOptions } from './countries.js';
 import { mapSVG, distance } from './map.js';
 import { number, formatTime } from './math.js';
-import { current, stylePrice } from './profile.js';
+import { current, stylePrice, swapPrice } from './profile.js';
 import { PARTS, STYLES, PAINT, vehicleSpec } from './specs.js';
-import { ENGINE_SWAPS_21004, ENGINE_SWAP_COST } from './vehicle-configs.js';
+import { ENGINE_SWAPS_21004, ENGINE_STAGE_LABELS } from './vehicle-configs.js';
 import { PLAZA_SIZE } from './plaza.js';
 import { TRACKS } from './tracks.js';
 import { LIGHTS, LIGHT_ICONS, LAPS, themeFor } from './rules.js';
@@ -109,20 +109,36 @@ const partValue = (p, index, c) => {
   const spec = vehicleSpec({ ...c, engine: index });
   return `${p.levels[index]} · ${spec.hp} л.с.${spec.engine ? ` · ${spec.engine.peakTorqueNm} Н·м` : ''}`;
 };
+const motorName = (spec) => spec.engine?.name || 'Штатный ' + spec.motor;
+
+export function engineMenu(p) {
+  const cfg = current(p);
+  const rows = ENGINE_SWAPS_21004.map((motor, index) => {
+    const spec = vehicleSpec({ ...cfg, engineSwap: index });
+    const cost = swapPrice(p, index);
+    const fitted = cfg.engineSwap === index;
+    const label = fitted ? 'Установлен' : cost ? credits(cost) : index ? 'Установить' : 'Бесплатно';
+    const details = spec.engine?.description || 'Штатный двигатель ' + spec.id;
+    const torque = spec.engine?.peakTorqueNm ?? Math.round(spec.hp * 1.245);
+    return `<div class="part">
+      <div class="desc"><b>${index ? motor.name : 'Сток · ' + (spec.engine?.code || spec.motor + ' л')}</b>
+        <small>${details}</small>
+        <span>${spec.hp} л.с. · ${torque} Н·м${index && !cost ? ' · Куплен' : ''}</span></div>
+      <button class="purchase ${cost > p.credits ? 'need' : ''}" data-action="engine-swap"
+        data-value="${index}" ${fitted ? 'disabled' : ''}>${label}</button></div>`;
+  }).join('');
+  return panel('Свап двигателя', `
+    <div class="swapBalance"><span>${vehicleSpec(cfg).name} · ${ENGINE_STAGE_LABELS[cfg.engine]}</span>${credits(p.credits)}</div>
+    ${rows}
+    <p>Покупка действует на весь гараж. Повторная установка и возврат на сток бесплатны.</p>
+    ${action('close', 'Назад в тюнинг', 'back', 'secondary')}`, 'swapMenu');
+}
+
 function mechanical(p) {
   const cfg = current(p);
-  const swap = cfg.model === 3
-    ? `<div class="part engineSwap">
-        ${icon('engine')}
-        <div class="desc"><b>Свап двигателя</b>
-          <span>${ENGINE_SWAPS_21004[cfg.engineSwap]?.name || ENGINE_SWAPS_21004[0].name}</span>
-          <small>${ENGINE_SWAPS_21004[cfg.engineSwap]?.description || ''}</small>
-        </div>
-        <div class="swapChoices">
-          ${ENGINE_SWAPS_21004.map((engine, index) => `<button data-action="engine-swap" data-value="${index}" class="purchase ${cfg.engineSwap === index ? 'active' : ''}" ${cfg.engineSwap === index ? 'disabled' : ''}>${engine.name}${cfg.engineSwap === index ? ' · УСТАНОВЛЕН' : index === 0 ? ' · БЕСПЛАТНО' : ' · ' + credits(ENGINE_SWAP_COST)}</button>`).join('')}
-        </div>
-      </div>`
-    : '';
+  const swap = `<div class="part">
+    ${icon('engine')}<div class="desc"><b>Под капотом</b><span>${motorName(vehicleSpec(cfg))}</span></div>
+    <button class="purchase" data-action="open-swap" aria-haspopup="dialog">Свап</button></div>`;
   return swap + PARTS.map((part) => {
     const lv = cfg[part.key],
       cost = part.costs[lv];

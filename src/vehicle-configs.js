@@ -1,4 +1,4 @@
-// Factory engine and optional swap profiles for VAZ-21004 (model index 3).
+// The 21004 stock profile is model-specific. Both swaps are shared.
 // Stock ratings use factory specifications. Stage 1-3 are gameplay tune targets.
 // Torque curve points between published factory peaks are approximations.
 const STOCK_2104_CURVE = [
@@ -125,8 +125,8 @@ export const ENGINE_STAGE_LABELS = ['Сток', 'Stage 1', 'Stage 2', 'Stage 3']
 export const ENGINE_SWAP_COST = 5000;
 
 export function engineSetup(model, swap = 0, stage = 0) {
-  if (model !== 3 && model !== 4) return null;
-  const selected = model === 4 ? BMW_E36_325I : ENGINE_SWAPS_21004[swap] ?? ENGINE_SWAPS_21004[0];
+  if (!swap && model !== 3 && model !== 4) return null;
+  const selected = !swap && model === 4 ? BMW_E36_325I : ENGINE_SWAPS_21004[swap] ?? ENGINE_SWAPS_21004[0];
   const level = Math.max(0, Math.min(3, stage | 0));
   const multiplier = selected.stageMultipliers[level];
   const curve = selected.torqueCurve.map(([rpm, torque]) => [rpm, Math.round(torque * multiplier)]);

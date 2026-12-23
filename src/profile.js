@@ -84,6 +84,10 @@ export function readProfile(store) {
     p.owned = Array.isArray(data.owned)
       ? data.owned.filter((v) => typeof v === 'string' && v.length < 16)
       : [];
+    // Older saves recorded the installed swap but no purchase history.
+    for (const { engineSwap } of p.garage) {
+      if (engineSwap && swapPrice(p, engineSwap)) p.owned.push(engineKey(engineSwap));
+    }
     p.settings = {
       sound: raw.sound !== false,
       pad: padConfig(raw.pad),
@@ -125,11 +129,20 @@ export function saveProfile(p, store) {
   }
 }
 export const current = (p) => p.garage[p.model];
+// Engine unlocks belong to the garage. Each car keeps its own fitted engine.
+const engineKey = index => 'eng:' + ENGINE_SWAPS_21004[index].id;
+export function swapPrice(p, index) {
+  if (!Number.isInteger(index) || !ENGINE_SWAPS_21004[index]) return undefined;
+  return index === 0 || p.owned.includes(engineKey(index)) ? 0 : ENGINE_SWAP_COST;
+}
 export function swapEngine(p, index) {
   const cfg = current(p);
-  if (cfg.model !== 3 || !Number.isInteger(index) || !ENGINE_SWAPS_21004[index]) return false;
-  if (cfg.engineSwap === index || p.credits < ENGINE_SWAP_COST) return false;
-  p.credits -= ENGINE_SWAP_COST;
+  const cost = swapPrice(p, index);
+  if (!Number.isFinite(cost) || cfg.engineSwap === index || p.credits < cost) return false;
+  if (cost) {
+    p.credits -= cost;
+    p.owned.push(engineKey(index));
+  }
   cfg.engineSwap = index;
   return true;
 }

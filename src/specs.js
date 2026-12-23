@@ -98,7 +98,7 @@ export const PARTS = [
   },
   {
     key: 'engine',
-    title: 'Двигатель',
+    title: 'Мощность',
     desc: 'Сток, Stage 1, Stage 2 и Stage 3',
     levels: ['Сток', 'Stage 1', 'Stage 2', 'Stage 3'],
     costs: [650, 1300, 2400],
@@ -160,6 +160,7 @@ export function vehicleSpec(config) {
   const engine = engineSetup(cfg.model, cfg.engineSwap, cfg.engine);
   return {
     ...car,
+    motor: cfg.engineSwap ? '3.0' : car.motor,
     bodyOffset: shell.center - AXLES[0] - BASE * (1 - car.front),
     bodyLength: shell.length,
     hp: engine ? engine.hp : car.hp + [0, 19, 43, 74][cfg.engine],

@@ -116,3 +116,6 @@ console.log(
     kitBytes +
     ' bytes'
 );
+
+
+if (process.env.GITHUB_ACTIONS && process.env.RUNNER_OS === 'Linux') await import('./check-swaps.mjs');
