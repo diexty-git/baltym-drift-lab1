@@ -7,7 +7,7 @@ export async function checkCloud(browser, base) {
     const page = await browser.newPage({viewport:{width:844,height:390}});
     await page.addInitScript(p => {
       if (!localStorage.getItem('baltym-drift-v1')) localStorage.setItem('baltym-drift-v1', JSON.stringify(p));
-    }, {...newProfile(),enrolled:true,name:'CloudQA831042',credits});
+    }, {...newProfile(),enrolled:true,name:'CloudQA831043',credits});
     await page.goto(base + '?lite=1');
     await page.waitForSelector('#loading',{state:'hidden',timeout:45000});
     for (const action of ['settings','saves']) await page.locator('[data-action="'+action+'"]').first().click();
@@ -37,6 +37,9 @@ export async function checkCloud(browser, base) {
   second.on('dialog', async d => d.type()==='prompt' ? d.accept(credential) : d.accept());
   await second.locator('[data-action="cloud-recover"]').click();
   await second.waitForFunction(()=>JSON.parse(localStorage.getItem('baltym-drift-v1')).credits===1234);
+  await second.waitForSelector('#loading',{state:'hidden',timeout:45000});
+  await second.unrouteAll({behavior:'wait'});
+  await first.unrouteAll({behavior:'wait'});
   await first.close();
   await second.close();
   console.log(live ? 'Live cloud transfer passed' : 'Cloud UI transfer passed with test storage');
