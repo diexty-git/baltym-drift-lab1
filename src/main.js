@@ -1246,8 +1246,8 @@ async function boot() {
   const manualInvite = arrival?.manual;
   openAddress(manualInvite);
   if (sync) {
-    sync.schedule();
-    window.addEventListener('online', sync.schedule);
+    sync.start();
+    window.addEventListener('online', sync.start);
   }
   arrival?.done();
   loading.hidden = true;

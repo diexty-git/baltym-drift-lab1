@@ -32,10 +32,17 @@ export function cloud(profile, request = remote) {
       if (key === 'auto') btn.textContent = 'Автосохранение ' + (state?.auto ? 'вкл.' : 'выкл.');
     }
   }
+  let pending = false;
   function schedule() {
+    if (busy) { pending = true; return; }
     clearTimeout(timer);
     if (state?.auto && pack(profile) !== state.base)
       timer = setTimeout(() => run('save',true), 2500);
+  }
+  function start() {
+    if (!state?.auto || !profile.enrolled) return;
+    if (pack(profile) !== state.base) return schedule();
+    return run('check', true);
   }
   async function run(key, background = false) {
     if (busy || !profile.enrolled || (background && !state?.auto)) return;
@@ -66,13 +73,20 @@ export function cloud(profile, request = remote) {
         status = 'Версии разошлись. Скачай локальную копию перед загрузкой облачной.';
         return;
       }
+      if (key === 'check' && state.revision === result.revision) {
+        status = 'Синхронизировано';
+        return;
+      }
       const next = unpack(result.snapshot);
       if (read(stateKey)?.revision !== state?.revision || read(stateKey)?.secret !== state?.secret) {
         status = 'Профиль изменён в другой вкладке. Обнови страницу.';
         return;
       }
       if (!saving) {
-        if (before !== pack(profile) || !document.getElementById('cloudStatus') ||
+        const visible = key === 'check'
+          ? document.body.dataset.screen === 'home' && !document.querySelector('.window')
+          : document.getElementById('cloudStatus');
+        if (before !== pack(profile) || !visible ||
           !confirm('Заменить местный прогресс? ' + next.name + ', кредитов ' + next.credits +
             ', сохранено ' + new Date(result.time).toLocaleString('ru-RU'))) {
           status = 'Загрузка отменена'; return;
@@ -90,10 +104,13 @@ export function cloud(profile, request = remote) {
       }
       status = 'Сохранено. Запиши код восстановления.';
       if (!saving) location.reload();
-      else schedule();
     } catch {
       status = 'Облако недоступно. Локальный прогресс сохранён в игре.';
-    } finally { busy = false; render(); }
+    } finally {
+      busy = false;
+      render();
+      if (pending) { pending = false; schedule(); }
+    }
   }
-  return {render,run,schedule};
+  return {render,run,schedule,start};
 }

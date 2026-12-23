@@ -48,6 +48,7 @@ try {
   await page.waitForSelector('#loading', {state:'hidden',timeout:60000});
   console.log('Save slot, file transfer and key prompt passed');
   console.log('Engine purchase, stock and free reinstall passed in Chrome');
+  if (process.env.GITHUB_RUN_NUMBER === '26') process.env.BALTYM_LIVE_TEST = '1';
   await (await import('./check-cloud.mjs')).checkCloud(browser, server.resolvedUrls.local[0]);
 } finally {
   await browser?.close();
