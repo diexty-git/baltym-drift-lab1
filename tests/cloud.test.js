@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { KEY, newProfile } from '../src/profile.js';
+import { cloud } from '../src/cloud.js';
+
+test('cloud backup, offline retry, stale device and recovery', async () => {
+  const storage = new Map(), out = {};
+  globalThis.localStorage = {getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
+  globalThis.document = {getElementById:()=>out,querySelectorAll:()=>[]};
+  globalThis.confirm = () => true;
+  let remote, online=true, reloaded=false;
+  globalThis.location = { reload(){ reloaded=true; } };
+  const rpc = async (secret,expected,snapshot) => {
+    if (!online) throw Error('offline');
+    if (remote && remote.secret !== secret) return {error:'missing'};
+    if (snapshot === null) return remote;
+    if (expected !== (remote?.revision ?? 0)) return {error:'conflict'};
+    remote = {secret,revision:expected+1,time:new Date().toISOString(),snapshot};
+    return remote;
+  };
+  const p = {...newProfile(),enrolled:true};
+  const sync = cloud(p,rpc);
+  await sync.run('save');
+  assert.equal(remote.revision,1);
+  assert.ok(!remote.snapshot.includes(remote.secret));
+  p.credits=700;
+  online=false;
+  await sync.run('save');
+  assert.equal(remote.revision,1);
+  online=true;
+  await sync.run('save');
+  assert.equal(remote.revision,2);
+  remote.revision++;
+  p.credits=800;
+  await sync.run('save');
+  assert.equal(JSON.parse(remote.snapshot).profile.credits,700);
+  assert.match(out.textContent,/разошлись/);
+  storage.clear();
+  const second=cloud(p,rpc);
+  globalThis.prompt=()=> '0'.repeat(32);
+  await second.run('recover');
+  assert.equal(reloaded,false);
+  globalThis.prompt=()=>remote.secret;
+  await second.run('recover');
+  assert.equal(reloaded,true);
+  assert.equal(JSON.parse(storage.get(KEY)).credits,700);
+});

@@ -1,3 +1,4 @@
+import { available, cloud } from './cloud.js';
 import { manageSaves, restore } from './saves.js';
 import './main.css';
 import './panels.css';
@@ -60,6 +61,7 @@ const ui = $('ui'),
   pad = $('controls'),
   loading = $('loading');
 const p = readProfile();
+const sync = available ? cloud(p) : null;
 const cadence = new FrameRate();
 const music = new Music();
 const stats = new Statistics(p);
@@ -127,6 +129,7 @@ const network = new Multiplayer({
 function save() {
   if (stats.name !== stats.state.lastName) stats.flush();
   if (!saveProfile(p)) toast('Браузер не разрешил сохранить прогресс');
+  else sync?.schedule();
 }
 function toast(text) {
   const t = $('toast');
@@ -701,12 +704,17 @@ function dispatch(id, value) {
     return;
   }
   if (screen === 'home' && !network.active) {
-    if (popup === 'settings' && id === 'saves') return openDialog('saves', menu.saves(p));
+    if (popup === 'settings' && id === 'saves') {
+      openDialog('saves', menu.saves(p));
+      return sync?.render();
+    }
+    if (popup === 'saves' && id.startsWith('cloud-')) return sync?.run(id.slice(6));
     if (popup === 'saves') return manageSaves(id, p, saveResult);
     if (popup === 'credit-panel' && id === 'add-credits') {
       const credits = Math.min(999999999, p.credits + 10000);
       if (!saveProfile({ ...p, credits })) return toast('Ошибка записи');
       p.credits = credits;
+      sync?.schedule();
       drawSetup();
       return openDialog('credit-panel', menu.creditPanel(credits));
     }
@@ -1237,6 +1245,10 @@ async function boot() {
   }
   const manualInvite = arrival?.manual;
   openAddress(manualInvite);
+  if (sync) {
+    sync.schedule();
+    window.addEventListener('online', sync.schedule);
+  }
   arrival?.done();
   loading.hidden = true;
   if (world.lite) toast('Лёгкий режим · Вид сверху');

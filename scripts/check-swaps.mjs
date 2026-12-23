@@ -48,6 +48,7 @@ try {
   await page.waitForSelector('#loading', {state:'hidden',timeout:60000});
   console.log('Save slot, file transfer and key prompt passed');
   console.log('Engine purchase, stock and free reinstall passed in Chrome');
+  await (await import('./check-cloud.mjs')).checkCloud(browser, server.resolvedUrls.local[0]);
 } finally {
   await browser?.close();
   await server.close();

@@ -1,3 +1,4 @@
+import { available as hasCloud } from './cloud.js';
 import { QUALITIES, SIZES, DETAIL } from './graphics.js';
 import { icon, iconButton as btn, credits, stars } from './icons.js';
 import { bodyShop, repairSummary } from './body-shop.js';
@@ -296,7 +297,14 @@ export function saves(p) {
     ${action('file-save','Скачать файл',null,'secondary')}
     ${action('file-load','Загрузить из файла',null,'secondary')}
     <input type="file" id="saveFile" accept=".json,application/json" hidden>
-    <output id="saveResult" role="status"></output>`, 'swapMenu');
+    <output id="saveResult" role="status"></output>
+    ${hasCloud ? `<h3>Облако</h3>
+      <output id="cloudStatus" role="status"></output>
+      ${action('cloud-save','Сохранить в облако','tick')}
+      ${action('cloud-load','Загрузить из облака',null,'secondary')}
+      ${action('cloud-auto','Автосохранение',null,'secondary')}
+      ${action('cloud-code','Показать код восстановления',null,'secondary')}
+      ${action('cloud-recover','Восстановить по коду',null,'secondary')}` : ''}`, 'swapMenu');
 }
 
 export function creditPanel(balance) {
