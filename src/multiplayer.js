@@ -11,7 +11,7 @@ import './online.css';
 import { audioPacket } from './meet-voice.js';
 import { RoomVoice } from './voice.js';
 import { addressed, bridgeAvailable } from './voice-bridge.js';
-import { Directory, invitation } from './directory.js';
+import { Directory, invitation, advertise } from './directory.js';
 import { Meeting } from './meeting.js';
 import { LOT_ID, PLAZA_SIZE, VOICES, PARKING } from './plaza.js';
 import { PUBLIC_CODE, MeetRelay, lotPacket, lotState, sanitizeTalk } from './meetnet.js';
@@ -842,6 +842,7 @@ export class Multiplayer {
       this.lastHost = performance.now();
       this.ping();
     }
+    this.advertisement = advertise(this);
     this.interval = setInterval(() => this.heartbeat(), 4500);
     if (this.radioOnly)
       this.h.toast(
@@ -1045,7 +1046,7 @@ export class Multiplayer {
   }
   broadcastRoster() {
     this.broadcast({ op: 'list', roster: this.roster });
-    if (this.discoverable) this.radio?.wake();
+    if (this.discoverable) (this.advertisement ?? this.radio)?.wake();
     if (!this.meet) this.meeting.refreshPeople();
     this.voice.sync();
     if (this.meet) this.meeting.refreshPeople();
@@ -1056,7 +1057,7 @@ export class Multiplayer {
     this.live = this.live && !this.roster.every((q) => this.finished.has(q.slot));
     this.broadcast({ op: 'standings', race: this.raceNo, done: [...this.finished], live: this.live });
     this.refreshLobby();
-    if (this.discoverable) this.radio?.wake();
+    if (this.discoverable) (this.advertisement ?? this.radio)?.wake();
   }
   nextCourse(id) {
     if (!this.isHost || this.live || !this.ready) return;
@@ -1069,7 +1070,7 @@ export class Multiplayer {
     this.h.save();
     this.finals.clear();
     this.broadcast({ op: 'course', track: this.track, rules: this.rules });
-    if (this.discoverable) this.radio?.wake();
+    if (this.discoverable) (this.advertisement ?? this.radio)?.wake();
     this.refreshLobby();
   }
   nextVehicle() {
@@ -1169,7 +1170,7 @@ export class Multiplayer {
     this.finals.clear();
     this.drivers.clear();
     this.live = true;
-    if (this.discoverable && this.isHost) this.radio?.wake();
+    if (this.discoverable && this.isHost) (this.advertisement ?? this.radio)?.wake();
     this.runStart = start;
     this.lastSent = -100;
     this.seq = 0;
@@ -1360,6 +1361,8 @@ export class Multiplayer {
     else this.open(code, failText[reason] || failText.failed);
   }
   leave() {
+    this.advertisement?.close();
+    this.advertisement = null;
     this.directory.stop();
     this.discoverable = this.listed = this.waitingListing = false;
     this.access = '';

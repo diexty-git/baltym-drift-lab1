@@ -55,3 +55,19 @@ try {
   await browser?.close();
   await server.close();
 }
+
+// A service outage should be visible in CI without blocking unrelated releases.
+if (process.env.GITHUB_ACTIONS) {
+  try {
+    const origin = 'https://diexty-git.github.io';
+    const res = await fetch('https://ynrowixxynmcccnaraev.supabase.co/functions/v1/rooms?kind=all&after=', {
+      headers: { Origin: origin }, signal: AbortSignal.timeout(10000)
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('access-control-allow-origin'), origin);
+    assert.ok(Array.isArray((await res.json()).rooms));
+    console.log('Room directory probe OK');
+  } catch (e) {
+    console.warn('::warning::Room directory probe failed: ' + e.message);
+  }
+}

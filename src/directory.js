@@ -9,6 +9,48 @@ import { LIGHTS, LAPS, lapName, themeFor } from './rules.js';
 import { radioEndpoint } from './radio.js';
 import './directory.css';
 
+// Pages has direct PeerJS rooms but no packet relay.
+const pagesDirectory = 'https://ynrowixxynmcccnaraev.supabase.co/functions/v1/rooms';
+const usePages = () => location.origin === 'https://diexty-git.github.io' && !radioEndpoint();
+
+export function advertise(net) {
+  if (!usePages() || !net.isHost || !net.discoverable) return;
+  const code = net.code;
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+    b => b.toString(16).padStart(2, '0')).join('');
+  let closed = false, busy = false, pending = false, timer;
+  async function wake() {
+    clearTimeout(timer);
+    if (busy) {
+      pending = true;
+      return;
+    }
+    busy = true;
+    const listing = closed ? null : invitation(net);
+    try {
+      const res = await fetch(pagesDirectory, {
+        method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ code, token, listing }),
+        keepalive: true, signal: AbortSignal.timeout(7000),
+      });
+      const ok = res.ok && (await res.json()).ok;
+      if (!closed) net.setListed(!!listing && ok);
+    } catch {
+      if (!closed) net.setListed(false);
+    } finally {
+      busy = false;
+      if (pending) {
+        pending = false;
+        wake();
+      } else if (!closed && listing) timer = setTimeout(wake, 9000);
+    }
+  }
+  net.setListed(false, true);
+  wake();
+  return { wake, close() { closed = true; wake(); } };
+}
+
 const kinds = ['all', 'race', 'meet'];
 const allNames = ['Все', 'Заезды', 'Встречи'];
 const $ = (id) => document.getElementById(id);
@@ -126,7 +168,7 @@ export class Directory {
     reload?.setAttribute('aria-busy', 'true');
     let failed = false;
     try {
-      const server = radioEndpoint();
+      const server = usePages() ? pagesDirectory : radioEndpoint();
       if (!server || navigator.onLine === false) throw Error('offline');
       const q = new URLSearchParams({ kind: kinds[this.filter], after: this.pages[this.pages.length - 1] });
       const res = await fetch(server + '?' + q, {
