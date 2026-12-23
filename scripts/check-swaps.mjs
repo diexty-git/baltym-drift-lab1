@@ -25,6 +25,8 @@ try {
     await page.waitForSelector('#loading', {state:'hidden',timeout:60000});
     await click('garage');
     await click('open-swap');
+    const order = await page.locator('[data-action="engine-swap"]').evaluateAll(rows => rows.map(row => Number(row.dataset.value)));
+    assert.deepEqual(order,[0,5,4,2,1,3,6]);
     for (const index of sequence) await fit(index);
     await page.locator('.swapMenu .secondary').click();
     await page.reload();

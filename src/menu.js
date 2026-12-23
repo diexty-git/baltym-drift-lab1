@@ -7,7 +7,7 @@ import { mapSVG, distance } from './map.js';
 import { number, formatTime } from './math.js';
 import { current, stylePrice, swapPrice } from './profile.js';
 import { PARTS, STYLES, PAINT, vehicleSpec } from './specs.js';
-import { ENGINE_SWAPS_21004, ENGINE_STAGE_LABELS } from './vehicle-configs.js';
+import { ENGINE_SWAPS_21004, ENGINE_STAGE_LABELS, engineOrder } from './vehicle-configs.js';
 import { PLAZA_SIZE } from './plaza.js';
 import { TRACKS } from './tracks.js';
 import { LIGHTS, LIGHT_ICONS, LAPS, themeFor } from './rules.js';
@@ -114,7 +114,8 @@ const motorName = (spec) => spec.engine?.name || 'Штатный ' + spec.motor;
 
 export function engineMenu(p) {
   const cfg = current(p);
-  const rows = ENGINE_SWAPS_21004.map((motor, index) => {
+  const rows = engineOrder(cfg.model, p.engineStages[cfg.model]).map(index => {
+    const motor = ENGINE_SWAPS_21004[index];
     const engine = p.engineStages[cfg.model][index];
     const spec = vehicleSpec({ ...cfg, engineSwap: index, engine });
     const cost = swapPrice(p, index);
@@ -132,7 +133,7 @@ export function engineMenu(p) {
   return panel('Свап двигателя', `
     <div class="swapBalance"><span>${vehicleSpec(cfg).name} · ${ENGINE_STAGE_LABELS[cfg.engine]}</span>${credits(p.credits)}</div>
     ${rows}
-    <p>Мотор доступен всему гаражу. Прокачка отдельная для каждой машины и двигателя. Повторная установка и возврат на сток бесплатны.</p>
+    <p>Сначала штатный мотор, затем по мощности с учётом Stage. Покупка для всего гаража. Прокачка отдельная для каждой машины и двигателя. Повторная установка и возврат на сток бесплатны.</p>
     ${action('close', 'Назад в тюнинг', 'back', 'secondary')}`, 'swapMenu');
 }
 
@@ -432,6 +433,7 @@ export function results(run, p, gain, online = false) {
     ${run.mode !== 'solo' ? '<p class="helpText">Лучшая серия рядом · ' + run.closeBest.toFixed(1) + ' с &nbsp; Пик ×' + run.bestBoost.toFixed(1) + '</p>' : ''}
     ${run.lapLimit !== 1 && run.completed ? '<p class="helpText">Лучший круг · ' + formatTime(run.bestLapTime) + ' &nbsp; Рекорд заезда · ' + number(run.bestLapScore) + '</p>' : run.stars < 3 && !run.stopEarly ? '<p class="helpText">До следующей звезды ещё ' + number(run.track.goals[run.stars] - run.total) + ' очк.</p>' : ''}
     <div class="line"><span>Награда</span><b>+ ${credits(gain)}</b></div>
+    <p class="helpText">1 кредит за 8 очков дрифта${run.track.arena ? '' : ' · 350 за круг · 150 за звезду'}</p>
     ${repairSummary(p, online)}
     <div class="buttonStack">${online ? action('lobby', 'В комнату', 'users') : action('restart', run.lapLimit === 1 ? 'Ещё круг' : 'Ещё заезд', 'reset')}
     ${run.hasReplay || run.hasClip ? `<div class="actions">${run.hasReplay ? action('replay', 'Повтор', 'play', 'secondary') : ''}${action('clips', 'Записи', 'film', 'secondary')}</div>` : ''}

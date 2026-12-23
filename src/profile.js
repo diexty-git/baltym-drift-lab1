@@ -5,7 +5,7 @@ import { countryCode } from './countries.js';
 import { padConfig } from './pad-input.js';
 import { courseRules } from './rules.js';
 import { clamp } from './math.js';
-import { ENGINE_SWAPS_21004, ENGINE_SWAP_COST } from './vehicle-configs.js';
+import { ENGINE_SWAPS_21004 } from './vehicle-configs.js';
 
 export function nickname(value) {
   return (
@@ -138,7 +138,7 @@ export const current = (p) => p.garage[p.model];
 const engineKey = index => 'eng:' + ENGINE_SWAPS_21004[index].id;
 export function swapPrice(p, index) {
   if (!Number.isInteger(index) || !ENGINE_SWAPS_21004[index]) return undefined;
-  return index === 0 || p.owned.includes(engineKey(index)) ? 0 : ENGINE_SWAP_COST;
+  return index === 0 || p.owned.includes(engineKey(index)) ? 0 : ENGINE_SWAPS_21004[index].price;
 }
 export function swapEngine(p, index) {
   const cfg = current(p);
@@ -184,7 +184,7 @@ export function reward(p, run) {
   const laps = run.completed || (run.done && !run.stopEarly ? 1 : 0);
   const pay = run.done ? run.reward : run.earned || 0;
   const gain = Math.max(0, pay - (run.paidCredits || 0));
-  run.paidCredits = pay;
+  run.paidCredits = Math.max(run.paidCredits || 0, pay);
   p.credits += gain;
   if (laps > (run.paidLaps || 0)) {
     p.laps += laps - (run.paidLaps || 0);

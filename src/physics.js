@@ -10,7 +10,7 @@ export const STEP = 1 / 120,
   TRACK = 1.44;
 const g = 9.81,
   wheelRadius = 0.298;
-function torqueAtRpm(engine, rpm) {
+export function torqueAtRpm(engine, rpm) {
   const curve = engine.torqueCurve;
   if (rpm <= curve[0][0]) return curve[0][1];
   for (let i = 1; i < curve.length; i++) {
@@ -342,3 +342,4 @@ export class Car {
     return depth;
   }
 }
+

@@ -9,14 +9,14 @@ test('one purchase per engine across cars, even after returning to stock and rel
   const store = {getItem: () => data, setItem: (_, value) => { data = value; }};
   const p = newProfile();
   p.model = 3;
-  p.credits = 10000;
+  p.credits = 9700;
   for (const index of [1, 2]) {
-    assert.equal(swapPrice(p, index), 5000);
+    assert.equal(swapPrice(p, index), index === 1 ? 5000 : 4700);
     assert.ok(swapEngine(p, index));
-    assert.equal(p.credits, 10000 - index * 5000);
+    assert.equal(p.credits, index === 1 ? 4700 : 0);
     assert.ok(!swapEngine(p, index));
     assert.ok(swapEngine(p, 0));
-    assert.equal(p.credits, 10000 - index * 5000);
+    assert.equal(p.credits, index === 1 ? 4700 : 0);
   }
   assert.ok(saveProfile(p, store));
   const loaded = readProfile(store);

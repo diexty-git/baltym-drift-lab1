@@ -1,7 +1,7 @@
 import { clamp } from './math.js';
 
 import { AXLES, BASE, dimensions } from './dimensions.js';
-import { engineSetup } from './vehicle-configs.js';
+import { engineSetup, ENGINE_SWAPS_21004 } from './vehicle-configs.js';
 
 export const CARS = [
   {
@@ -49,7 +49,7 @@ export const CARS = [
     mass: 1230,
     front: 0.506,
     inertia: 1530,
-    note: 'Штатный мотор; M57 и 2JZ доступны как свапы',
+    note: 'Универсал с независимым тюнингом',
     color: 5,
     number: 4,
   },
@@ -147,7 +147,7 @@ export function cleanConfig(raw = {}) {
   const cfg = { ...DEFAULT_CONFIG };
   const index = (n, max) => (Number.isInteger(n) ? clamp(n, 0, max) : 0);
   cfg.model = index(raw?.model, CARS.length - 1);
-  cfg.engineSwap = index(raw?.engineSwap, 2);
+  cfg.engineSwap = Number.isInteger(raw?.engineSwap) && ENGINE_SWAPS_21004[raw.engineSwap] ? raw.engineSwap : 0;
   cfg.number = clamp(index(raw?.number ?? 66, 99), 1, 99);
   cfg.paint = index(raw?.paint, PAINT.length - 1);
   for (const p of [...PARTS, ...STYLES]) cfg[p.key] = index(raw?.[p.key], p.levels.length - 1);
@@ -160,7 +160,7 @@ export function vehicleSpec(config) {
   const engine = engineSetup(cfg.model, cfg.engineSwap, cfg.engine);
   return {
     ...car,
-    motor: cfg.engineSwap ? '3.0' : car.motor,
+    motor: ENGINE_SWAPS_21004[cfg.engineSwap].litres ?? car.motor,
     bodyOffset: shell.center - AXLES[0] - BASE * (1 - car.front),
     bodyLength: shell.length,
     hp: engine ? engine.hp : car.hp + [0, 19, 43, 74][cfg.engine],

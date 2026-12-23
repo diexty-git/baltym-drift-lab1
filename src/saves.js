@@ -1,4 +1,5 @@
 import { KEY, readProfile, saveProfile } from './profile.js';
+import { ENGINE_SWAPS_21004 } from './vehicle-configs.js';
 import { CARS } from './specs.js';
 
 export const SLOT = KEY + '-manual';
@@ -14,7 +15,7 @@ export function unpack(text) {
       !p.garage.every((c,i) => c?.model === i) || !Array.isArray(p.owned) ||
       !p.settings || !Array.isArray(p.engineStages) ||
       !p.garage.every((c,i) => Array.isArray(p.engineStages[i]) &&
-        p.engineStages[i].length === 3 && p.engineStages[i].every(v => Number.isInteger(v) && v >= 0 && v <= 3)))
+        [3, ENGINE_SWAPS_21004.length].includes(p.engineStages[i].length) && p.engineStages[i].every(v => Number.isInteger(v) && v >= 0 && v <= 3)))
     throw Error('Invalid profile');
   const normalized = readProfile({ getItem: () => JSON.stringify(p) });
   if (normalized.credits !== p.credits || normalized.enrolled !== true) throw Error('Invalid save');

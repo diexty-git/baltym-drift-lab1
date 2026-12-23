@@ -6,6 +6,9 @@ import { lapLimit } from './rules.js';
 import { pressPost } from './plaza.js';
 import { Car, STEP } from './physics.js';
 
+export const driftCredits = score => Math.floor(Math.max(0, score) / 8);
+export const lapCredits = (score, stars) => driftCredits(score) + 350 + 150 * stars;
+
 export class Run {
   constructor(track, config = {}, slot = 0, mode = 'solo', lead = false, laps = 1) {
     this.track = track;
@@ -88,10 +91,10 @@ export class Run {
     return this.track.goals.filter((g) => score >= g).length;
   }
   get reward() {
-    if (this.track.arena) return Math.floor(this.score / 10);
-    const partial = Math.floor((this.score - this.lapBase) / 10);
+    if (this.track.arena) return driftCredits(this.score);
+    const partial = driftCredits(this.score - this.lapBase);
     return (
-      this.earned + partial + (this.done && !this.completed && !this.stopEarly ? 350 + this.stars * 100 : 0)
+      this.earned + partial + (this.done && !this.completed && !this.stopEarly ? lapCredits(0, this.stars) : 0)
     );
   }
   bank(keep = 1) {
@@ -296,7 +299,7 @@ export class Run {
     const score = this.score - this.lapBase,
       time = this.time - this.lapStart;
     const stars = this.track.goals.filter((g) => score >= g).length;
-    const credits = Math.floor(score / 10) + 350 + 100 * stars;
+    const credits = lapCredits(score, stars);
     this.completed++;
     this.lastLap = { score, time, stars, credits };
     this.bestLapTime = Math.min(this.bestLapTime, time);
@@ -406,3 +409,4 @@ export class Coach {
     this.near = n;
   }
 }
+

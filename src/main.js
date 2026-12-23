@@ -209,8 +209,7 @@ function saveMeeting(end = true) {
     // On mobile, hiding the tab can be the last event before the OS drops it.
     // Bank the current drift once without ending the continuing session.
     run.bank();
-    run.plazaBank = run.score;
-    run.earned = Math.floor(run.score / 10);
+    run.earned = run.reward;
     stats.checkpoint();
   }
   reward(p, run);
@@ -1061,9 +1060,8 @@ function tick(dt, now) {
     save();
   }
   if (run.track.arena && !run.done) {
-    if (run.score >= (run.plazaBank || 0) + 10) {
-      run.plazaBank = run.score;
-      run.earned = Math.floor(run.score / 10);
+    if (run.reward > run.earned) {
+      run.earned = run.reward;
       if (reward(p, run)) save();
     }
     if (online) {
