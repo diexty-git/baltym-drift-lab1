@@ -11,13 +11,14 @@ try {
   page.on('pageerror', e => console.error(e.stack));
   await page.addInitScript(([key,profile]) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify(profile));
-  }, [KEY, {...newProfile(), enrolled:true, credits:5000, model:4}]);
+  }, [KEY, {...newProfile(), enrolled:true, credits:5000, model:4, garage:newProfile().garage.map(c => ({...c,engine:3}))}]);
   const click = action => page.locator('[data-action="'+action+'"]').first().click();
   const fit = async index => {
     await page.locator('[data-action="engine-swap"][data-value="'+index+'"]').click();
     const p = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), KEY);
     assert.equal(p.credits, 0);
     assert.equal(p.garage[p.model].engineSwap, index);
+    assert.equal(p.garage[p.model].engine, index ? 0 : 3);
   };
   await page.goto(server.resolvedUrls.local[0]);
   for (const sequence of [[1,0],[1,0]]) {
@@ -28,6 +29,24 @@ try {
     await page.locator('.swapMenu .secondary').click();
     await page.reload();
   }
+  await page.waitForSelector('#loading', {state:'hidden',timeout:60000});
+  await click('settings');
+  let prompted = false;
+  page.once('dialog', async d => { prompted = true; await d.accept('wrong'); });
+  await page.locator('.mainSettings header h2').click({clickCount:5});
+  assert.ok(prompted);
+  await click('saves');
+  await click('slot-save');
+  await page.locator('#saveResult').getByText('Копия сохранена').waitFor();
+  const download = page.waitForEvent('download');
+  await click('file-save');
+  const path = await (await download).path();
+  const confirm = page.waitForEvent('dialog', {timeout: 20000}).then(async d => { await d.accept(); return d.type(); });
+  await page.locator('#saveFile').setInputFiles(path);
+  const type = await confirm;
+  assert.equal(type, 'confirm');
+  await page.waitForSelector('#loading', {state:'hidden',timeout:60000});
+  console.log('Save slot, file transfer and key prompt passed');
   console.log('Engine purchase, stock and free reinstall passed in Chrome');
 } finally {
   await browser?.close();

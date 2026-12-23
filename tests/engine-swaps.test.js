@@ -59,3 +59,28 @@ test('each car keeps its stock engine and drives with both swaps at every stage'
     }
   }
 });
+
+import { upgrade } from '../src/profile.js';
+import { pack, unpack } from '../src/saves.js';
+
+test('independent levels survive swaps, car changes and file backup', () => {
+  let p = newProfile();
+  p.enrolled = true;
+  p.credits = 30000;
+  for (let i=0; i<3; i++) assert.ok(upgrade(p,'engine'));
+  assert.ok(swapEngine(p,1));
+  assert.equal(current(p).engine,0);
+  assert.ok(upgrade(p,'engine'));
+  assert.ok(swapEngine(p,2));
+  assert.equal(current(p).engine,0);
+  p = unpack(pack(p));
+  assert.ok(swapEngine(p,0));
+  assert.equal(current(p).engine,3);
+  assert.ok(swapEngine(p,1));
+  assert.equal(current(p).engine,1);
+  p.model = 1;
+  assert.ok(swapEngine(p,1));
+  assert.equal(current(p).engine,0);
+  assert.throws(() => unpack('{}'));
+  assert.throws(() => unpack(pack({...p,credits:-1})));
+});

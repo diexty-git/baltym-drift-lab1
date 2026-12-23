@@ -114,7 +114,8 @@ const motorName = (spec) => spec.engine?.name || 'Штатный ' + spec.motor;
 export function engineMenu(p) {
   const cfg = current(p);
   const rows = ENGINE_SWAPS_21004.map((motor, index) => {
-    const spec = vehicleSpec({ ...cfg, engineSwap: index });
+    const engine = p.engineStages[cfg.model][index];
+    const spec = vehicleSpec({ ...cfg, engineSwap: index, engine });
     const cost = swapPrice(p, index);
     const fitted = cfg.engineSwap === index;
     const label = fitted ? 'Установлен' : cost ? credits(cost) : index ? 'Установить' : 'Бесплатно';
@@ -123,14 +124,14 @@ export function engineMenu(p) {
     return `<div class="part">
       <div class="desc"><b>${index ? motor.name : 'Сток · ' + (spec.engine?.code || spec.motor + ' л')}</b>
         <small>${details}</small>
-        <span>${spec.hp} л.с. · ${torque} Н·м${index && !cost ? ' · Куплен' : ''}</span></div>
+        <span>${engine ? ENGINE_STAGE_LABELS[engine] : "Без улучшений"} · ${spec.hp} л.с. · ${torque} Н·м${index && !cost ? ' · Куплен' : ''}</span></div>
       <button class="purchase ${cost > p.credits ? 'need' : ''}" data-action="engine-swap"
         data-value="${index}" ${fitted ? 'disabled' : ''}>${label}</button></div>`;
   }).join('');
   return panel('Свап двигателя', `
     <div class="swapBalance"><span>${vehicleSpec(cfg).name} · ${ENGINE_STAGE_LABELS[cfg.engine]}</span>${credits(p.credits)}</div>
     ${rows}
-    <p>Покупка действует на весь гараж. Повторная установка и возврат на сток бесплатны.</p>
+    <p>Мотор доступен всему гаражу. Прокачка отдельная для каждой машины и двигателя. Повторная установка и возврат на сток бесплатны.</p>
     ${action('close', 'Назад в тюнинг', 'back', 'secondary')}`, 'swapMenu');
 }
 
@@ -286,12 +287,31 @@ export function graphics(p, world, fps = 0) {
     'graphics'
   );
 }
-export function settings(p) {
+export function saves(p) {
+  return panel('Сохранения', `
+    <p class="helpText">Игра автоматически сохраняет прогресс в этом браузере. Ручная копия хранится отдельно. Для переноса на другое устройство скачай файл.</p>
+    <div class="swapBalance"><span>${p.name} · ${vehicleSpec(current(p)).name}</span>${credits(p.credits)}</div>
+    ${action('slot-save','Сохранить копию','tick')}
+    ${action('slot-load','Загрузить копию','back','secondary')}
+    ${action('file-save','Скачать файл',null,'secondary')}
+    ${action('file-load','Загрузить из файла',null,'secondary')}
+    <input type="file" id="saveFile" accept=".json,application/json" hidden>
+    <output id="saveResult" role="status"></output>`, 'swapMenu');
+}
+
+export function creditPanel(balance) {
+  return panel('Тестовый баланс', `
+    <div class="swapBalance">Кредиты ${credits(balance)}</div>
+    ${action('add-credits','+10 000','coin')}`);
+}
+
+export function settings(p, canSave = false) {
   const s = p.settings;
   return panel(
     'Настройки',
     `
     <div class="options">
+      ${canSave ? action('saves','Сохранения','garage','secondary') : ''}
       <button type="button" class="wideTool" data-action="cabin">${icon('steer')}Салон<small>Вид и свет</small>${icon('next')}</button>
       <button type="button" class="wideTool" data-action="controller">${icon('gamepad')}Геймпад<small id="padSummary">${s.pad.on ? 'Кнопки и стики' : 'Выключен'}</small>${icon('next')}</button>
       <div><label>Управление</label>${tabs('steering', ['Кнопки', 'Ползунок'], s.controls === 'keys' ? 0 : 1)}</div>

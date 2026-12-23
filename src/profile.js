@@ -32,6 +32,7 @@ export const newProfile = () => ({
   mode: 'solo',
   lead: false,
   garage: CARS.map((car, model) => ({ ...DEFAULT_CONFIG, paint: car.color, number: car.number, model })),
+  engineStages: CARS.map(() => ENGINE_SWAPS_21004.map(() => 0)),
   owned: [],
   customLooks: {},
   records: {},
@@ -75,6 +76,10 @@ export function readProfile(store) {
     };
     p.garage = p.garage.map((cfg, i) => cleanConfig({ ...cfg, ...data.garage?.[i], model: i }));
     for (const [idx] of CARS.entries()) {
+      const cfg = p.garage[idx];
+      p.engineStages[idx] = ENGINE_SWAPS_21004.map((_, slot) =>
+        slot === cfg.engineSwap ? cfg.engine : int(data.engineStages?.[idx]?.[slot], 3)
+      );
       const prev = data.customLooks?.[idx];
       if (prev && typeof prev === 'object') {
         const cfg = cleanConfig(prev);
@@ -143,7 +148,10 @@ export function swapEngine(p, index) {
     p.credits -= cost;
     p.owned.push(engineKey(index));
   }
+  const stages = p.engineStages[cfg.model];
+  stages[cfg.engineSwap] = cfg.engine;
   cfg.engineSwap = index;
+  cfg.engine = stages[index];
   return true;
 }
 export function upgrade(p, key) {
@@ -153,6 +161,7 @@ export function upgrade(p, key) {
   if (!Number.isFinite(cost) || p.credits < cost) return false;
   p.credits -= cost;
   cfg[key]++;
+  if (key === 'engine') p.engineStages[cfg.model][cfg.engineSwap] = cfg.engine;
   return true;
 }
 export function stylePrice(p, key, value) {

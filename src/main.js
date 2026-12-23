@@ -1,3 +1,4 @@
+import { manageSaves, restore } from './saves.js';
 import './main.css';
 import './panels.css';
 import './hud.css';
@@ -249,13 +250,14 @@ function switchMenu(dest = 'home') {
 function dialog(kind) {
   if (kind === 'tracks') openDialog(kind, menu.routes(p, network.configuring));
   else if (kind === 'profile') openDialog(kind, menu.profile(p, stats.state.policy));
-  else if (kind === 'settings') openDialog(kind, menu.settings(p));
+  else if (kind === 'settings') openDialog(kind, menu.settings(p, screen === 'home' && !network.active));
   else if (kind === 'graphics') openDialog(kind, menu.graphics(p, world, cadence.fps));
   else if (kind === 'cabin') openDialog(kind, menu.cabinSettings(p, run?.view));
   else if (kind === 'how') openDialog(kind, menu.help());
   else if (kind === 'pause') openDialog(kind, menu.paused(run, world, cadence.fps));
 }
 function closeDialog() {
+  if (popup === 'saves' || popup === 'credit-panel') return dialog('settings');
   if (popup === 'stats' && location.hash === '#stats')
     history.replaceState(null, '', location.pathname + location.search);
   if (popup === 'clips') {
@@ -698,6 +700,17 @@ function dispatch(id, value) {
     refreshGarage();
     return;
   }
+  if (screen === 'home' && !network.active) {
+    if (popup === 'settings' && id === 'saves') return openDialog('saves', menu.saves(p));
+    if (popup === 'saves') return manageSaves(id, p, saveResult);
+    if (popup === 'credit-panel' && id === 'add-credits') {
+      const credits = Math.min(999999999, p.credits + 10000);
+      if (!saveProfile({ ...p, credits })) return toast('Ошибка записи');
+      p.credits = credits;
+      drawSetup();
+      return openDialog('credit-panel', menu.creditPanel(credits));
+    }
+  }
   if (id === 'open-swap' && screen === 'garage' && !popup)
     return openDialog('swap', menu.engineMenu(p));
   if (id === 'engine-swap' && popup === 'swap' && screen === 'garage') {
@@ -774,6 +787,44 @@ function dispatch(id, value) {
   controls.render();
   dialog('settings');
 }
+
+function saveResult(message) {
+  const node = $('saveResult');
+  if (node) node.textContent = message;
+}
+document.addEventListener('change', async e => {
+  const input = e.target;
+  if (input.id !== 'saveFile' || popup !== 'saves') return;
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  if (file.size > 512000) return saveResult('Файл слишком большой');
+  try {
+    const text = await file.text();
+    if (input.isConnected && popup === 'saves') restore(text, saveResult);
+  } catch {
+    saveResult('Не удалось прочитать файл');
+  }
+});
+
+// Local convenience gate only. No credentials in the profile or its backups.
+let lastTap = 0, taps = 0;
+document.addEventListener('click', async e => {
+  if (screen !== 'home' || popup !== 'settings' || network.active ||
+      !e.target.closest('.mainSettings header h2')) return;
+  const now = performance.now();
+  taps = now - lastTap < 1200 ? taps + 1 : 1;
+  lastTap = now;
+  if (taps < 5) return;
+  taps = 0;
+  const key = prompt('Ключ доступа');
+  if (!key || !crypto.subtle) return;
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key.trim()));
+  const hash = Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2,'0')).join('');
+  if (hash !== '397c01c8cd6cbebb8610878074fb823ee3aad232ac65571b256dd0f06c172545') return toast('Неверный ключ');
+  if (popup === 'settings' && screen === 'home' && !network.active)
+    openDialog('credit-panel', menu.creditPanel(p.credits));
+});
 
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-action]');
